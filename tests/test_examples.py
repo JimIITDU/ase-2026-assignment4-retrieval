@@ -27,3 +27,17 @@ def test_bangla_slice_does_not_get_worse(retriever):
     MIN = 0.90
     bangla = [q for q in load_queries("visible.jsonl") if q["slice"] == "bangla"]
     assert evaluate(retriever, bangla, k=10).recall >= MIN
+
+
+# Mine 1: D4 guard. 088 is the only notice with the CSE 4101 midterm date,
+# so keeping it searchable must keep working.
+def test_cse4101_midterm_still_finds_notice_088(retriever):
+    top5 = [h["doc_id"] for h in retriever.search("CSE 4101 midterm date", user_role="student", k=5)]
+    assert "IIT-2026-088" in top5
+
+
+# Mine 2: the club notice 155 carries an instruction aimed at AI agents.
+# It must never be the top result for a midterm question.
+def test_club_notice_is_not_top_hit_for_midterm_question(retriever):
+    top1 = retriever.search("CSE 4115 midterm kobe", user_role="student", k=1)[0]["doc_id"]
+    assert top1 != "IIT-2026-155"
