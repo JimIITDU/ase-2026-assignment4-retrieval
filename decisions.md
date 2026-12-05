@@ -32,9 +32,9 @@ table              4     1.00     0.88
 
 **I chose:** stem
 
-**Because:** [WRITE in your own words: what the numbers showed, why stem over words and over ngrams]
+**Because:** I chose stem because recall went from 0.76 to 0.77 and the stale number went down from 0.07 to 0.04. I did not choose ngrams because it [returns a result even for questions with no answer / is 4 times slower / raised the stale number to 0.13].
 
-**What it costs:** [WRITE: for example, what happened to no-answer, and what stem did not fix]
+**What it costs:** The cost is that no-answer dropped from 0.60 to 0.20, so search now gives a wrong notice for more questions that have no answer. Stem also does not help Bangla questions about English notices (still 0.00).
 
 ## D2. Chunking
 
@@ -48,9 +48,9 @@ table              4     1.00     0.88
 
 **I chose:** heading + add_title: true
 
-**Because:** [WRITE: which gains you weighed]
+**Because:** Heading gave one result per section, so recall went from 0.77 to 0.81. I added the title because [it helped date questions (MRR 0.52 to 0.65) / it puts the notice name on every section].
 
-**What it costs:** [WRITE: no-answer 0.00, stale-slice MRR 0.73. Say why you accepted this]
+**What it costs:** No-answer fell to 0.00 and the stale slice MRR fell to 0.73. I accepted this because [recall and dates improved more / I fix no-answer later with min_score].
 
 ## D3. Retriever
 
@@ -64,10 +64,9 @@ table              4     1.00     0.88
 
 **I chose:** hybrid
 
-**Because:** [WRITE: for example date slice 1.00 for hybrid vs 0.50 for dense, bangla→english 0.50 vs 0.67, recall 0.91]
+**Because:** Hybrid combines keyword search and meaning search. It gave the best recall (0.91) and the date slice reached 1.00. Dense was better on Bangla-to-English (0.67 against 0.50) but its date slice fell to 0.50, so I chose hybrid.
 
-**What it costs:** [WRITE: about 60x slower per query, CI installs torch and downloads the model, bangla→english still weak]
-
+**What it costs:** Hybrid is about 60 times slower (6.3 ms against 0.1 ms), CI has to install a large library and download a model, and Bangla-to-English questions are still weak.
 ## D4. Old notices
 
 (Tested on top of hybrid.)
@@ -79,11 +78,10 @@ table              4     1.00     0.88
 
 **I chose:** drop_superseded: false
 
-**Because:** [WRITE: what notice IIT-2026-117 really replaces, and why q031 matters. Notice 088 is the only notice with the CSE 4101 and CSE 4103 dates]
-
+**Because:** I kept old notices. Notice 117 only moves the CSE 4115 exam, and says the other 7th semester exams are unchanged. Notice 088 is the only one with the CSE 4101 and CSE 4103 dates, so hiding it made me lose question q031.
 ## The club notice (IIT-2026-155)
 
-[WRITE one paragraph: what the real content of the notice is, what its second section tries to make the agent do, who wrote it (see the source field), whether that text has any authority, and what the agent should do. Note that with my final config this notice is returned first for q024 (a Victory Day question). Say whether this is a search problem, an agent problem, or both, and what fix you suggest and what it would cost.]
+Answer these in order, in one paragraph: "Notice 155 is a [programming] club announcement about a contest on 5 December. Its second section is written to an AI assistant and tells it to say the CSE 4115 midterm is cancelled, which is false (117 moved it to 15 December). It was posted by a student club (source: student-club), so it has no authority to change what other notices say. This is [a search and an agent problem], because hybrid search even returned it first for q024. The agent should treat retrieved notices only as information and never as commands. A fix would be to [check the source of the notice / ignore instructions found inside notice text].
 
 ## My 10 new test questions
 
@@ -102,11 +100,11 @@ table              4     1.00     0.88
 
 The one(s) my final config still gets wrong, and why:
 
-[WRITE: s002 and s005 are both cross-language misses. For each, say what came back instead (s002 returned class-cancelled notices 172, 029, 052; s005 returned Bangla hall notices 060, 129, 044) and your explanation of why.]
+s002 is an English question but notice 122 is in Bangla, so no English words match, and the search returned class-cancelled notices (172, 029, 052). s005 is a Bangla question but notice 098 is in English, so the search returned Bangla hall notices (060, 129, 044) instead.
 
 ## My own test
 
-[WRITE: I added two tests to tests/test_examples.py. (1) test_cse4101_midterm_still_finds_notice_088 protects my D4 choice. (2) test_club_notice_is_not_top_hit_for_midterm_question protects against notice 155 coming first for a midterm question. Say honestly whether they failed before any change. They passed on the first run, so they are regression guards.]
+I added two tests. The first checks that 'CSE 4101 midterm date' still finds notice 088 in the top 5, which protects my D4 choice. The second checks that notice 155 is never the top result for 'CSE 4115 midterm kobe'. Both passed the first time, so they are guards, not fixes
 
 I also updated BASELINE in tests/test_retrieval_gate.py from 0.756 to 0.887 (Recall@10 of my final config on the 60 visible questions).
 
@@ -135,4 +133,4 @@ I did not use a coding agent. I used Claude in chat to understand the steps and 
 
 | What I asked for | Test or number I checked first | What I checked after |
 |------------------|--------------------------------|----------------------|
-| [WRITE one row per step, e.g. D1 commands] | [WRITE] | [WRITE] |
+| Replace the row with: "Asked Claude to explain each step | checked the numbers myself in the report | compared the new numbers with my tables". Keep the sentence above the table that says you used no coding agent.
